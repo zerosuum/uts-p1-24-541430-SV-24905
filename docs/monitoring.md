@@ -19,6 +19,14 @@ docker compose ps
 | Prometheus Alerts | `http://localhost:9090/alerts` |
 | Grafana | `http://localhost:3000` |
 
+Port host frontend dan Grafana terikat pada 127.0.0.1. Nginx menerima request di port 8080 dan meneruskan API ke backend:8080. Grafana membaca prometheus:9090 melalui jaringan Compose. Port 9090 di tabel hanya aktif saat debugging lokal. Untuk mengakses halaman Targets dan Alerts jalankan:
+
+```sh
+docker compose -f docker-compose.yml -f compose.debug.yml up -d --no-deps prometheus
+```
+
+Setelah selesai, jalankan `docker compose up -d --no-deps --force-recreate prometheus` agar akses host ditutup kembali. Jika exporter tidak bisa membaca socket, cocokkan DOCKER_SOCKET_GID dengan group socket di dalam container. Mount read-only pada Docker socket tetap memberi akses ke Docker API. Gunakan exporter dan cAdvisor hanya pada host uji tepercaya. Untuk menjalankan aplikasi tanpa akses tersebut, cukup gunakan `docker compose up -d --build db backend frontend`.
+
 Jika port Grafana diubah melalui `GRAFANA_PORT`, gunakan port tersebut sebagai pengganti `3000`.
 
 Prometheus dan Grafana memakai named volumes `prometheus_data` dan `grafana_data`. Volume PostgreSQL `postgres_data` tetap digunakan. Hindari `docker compose down -v` bila data ingin dipertahankan.

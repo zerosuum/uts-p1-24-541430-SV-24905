@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import axios from 'axios'
+import ResumeNote from './ResumeNote.vue'
 import api, { TOKEN_KEY } from './services/api'
 
 type TaskStatus = 'inbox' | 'in_progress' | 'done'
@@ -12,6 +13,7 @@ interface Task {
   title: string
   first_step: string | null
   status: TaskStatus
+  resume_note: { task_id: number; body: string } | null
   created_at: string
   updated_at: string
 }
@@ -242,6 +244,11 @@ async function updateTask(
   } finally {
     busy.value = false
   }
+}
+
+function setResumeNote(id: number, note: Task['resume_note']) {
+  const task = tasks.value.find((item) => item.id === id)
+  if (task) task.resume_note = note
 }
 
 async function saveEdits() {
@@ -589,6 +596,16 @@ onMounted(restoreSession)
                   'Belum ada langkah pertama. Kamu boleh menambahkannya.' }}
               </p>
             </div>
+
+            <ResumeNote
+              :key="selectedTask.id + '-' + selectedTask.status"
+              :task-id="selectedTask.id"
+              :current="selectedTask.resume_note"
+              :writable="selectedTask.status === 'in_progress'"
+              :busy="busy"
+              @changed="setResumeNote"
+              @expired="resetSession"
+            />
 
             <div class="task-actions">
               <button

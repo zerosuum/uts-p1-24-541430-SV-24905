@@ -1,0 +1,26 @@
+name: Image audit
+
+on:
+  push:
+  schedule:
+    - cron: '15 1 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Build runtime images
+        run: |
+          docker build -t mulaidulu-backend:uts backend
+          docker build --build-arg VITE_API_BASE_URL=/api -t mulaidulu-frontend:uts frontend
+          docker build -t mulaidulu-docker-stats:1 monitoring/docker-stats
+      - name: Check HIGH and CRITICAL findings with available fixes
+        env:
+          FAIL_ON_FINDINGS: "1"
+        run: bash scripts/scan-images.sh "$RUNNER_TEMP/trivy"

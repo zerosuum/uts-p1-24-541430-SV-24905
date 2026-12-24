@@ -10,7 +10,7 @@ $context = stream_context_create([
     ],
 ]);
 
-$body = @file_get_contents('http://127.0.0.1:80/health', false, $context);
+$body = @file_get_contents('http://127.0.0.1:8080/health', false, $context);
 $headers = $http_response_header ?? [];
 $code = isset($headers[0]) && preg_match('/\s200\s/', $headers[0]);
 $data = is_string($body) ? json_decode($body, true) : null;
