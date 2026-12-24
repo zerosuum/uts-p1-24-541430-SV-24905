@@ -18,6 +18,7 @@ class TaskController extends Controller
     {
         $tasks = $request->user()
             ->tasks()
+            ->with('resumeNote')
             ->orderByDesc('id')
             ->get();
 
@@ -63,7 +64,7 @@ class TaskController extends Controller
 
         return response()->json([
             'message' => 'Tugas berhasil ditambahkan.',
-            'data' => $task,
+            'data' => $task->setRelation('resumeNote', null),
         ], 201);
     }
 
@@ -71,6 +72,7 @@ class TaskController extends Controller
     {
         $item = $request->user()
             ->tasks()
+            ->with('resumeNote')
             ->findOrFail($task);
 
         return response()->json([
@@ -101,7 +103,7 @@ class TaskController extends Controller
 
         return response()->json([
             'message' => 'Tugas berhasil diperbarui.',
-            'data' => $item->fresh(),
+            'data' => $item->fresh(['resumeNote']),
         ], 200);
     }
 

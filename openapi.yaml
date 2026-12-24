@@ -1,0 +1,194 @@
+openapi: 3.0.3
+info:
+  title: MulaiDulu — Catatan Lanjut
+  version: 1.0.0
+servers:
+  - url: /api
+security:
+  - sanctum: []
+paths:
+  /tasks/{task}/resume-note:
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+    put:
+      operationId: saveResumeNote
+      summary: Simpan catatan pada tugas in_progress milik pengguna
+      description: Server membuang spasi di kedua ujung sebelum memeriksa panjang.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              properties:
+                body:
+                  type: string
+                  minLength: 1
+                  maxLength: 160
+                  pattern: '\S'
+                  example: Lanjutkan tabel di halaman 4.
+      responses:
+        '201':
+          description: Catatan pertama dibuat
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoteResponse'
+        '200':
+          description: Isi catatan diganti
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoteResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: Isi tidak valid atau status bukan in_progress
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Error'
+                  - type: object
+                    required: [errors]
+                    properties:
+                      errors:
+                        type: object
+                        additionalProperties:
+                          type: array
+                          items:
+                            type: string
+              example:
+                message: Catatan hanya bisa ditulis saat tugas sedang dikerjakan.
+                errors:
+                  status: [Catatan hanya bisa ditulis saat tugas sedang dikerjakan.]
+    delete:
+      operationId: removeResumeNote
+      summary: Hapus catatan milik sendiri pada status apa pun
+      responses:
+        '204':
+          description: Catatan dihapus atau sebelumnya sudah kosong
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /tasks/{task}:
+    parameters:
+      - $ref: '#/components/parameters/TaskId'
+    get:
+      operationId: readTask
+      summary: Baca tugas beserta catatan terakhir
+      responses:
+        '200':
+          description: Tugas milik pengguna
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Task'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /tasks:
+    get:
+      operationId: listTasks
+      summary: Baca ulang daftar milik pengguna saat halaman dimuat
+      responses:
+        '200':
+          description: Daftar tugas dan catatannya
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Task'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+components:
+  securitySchemes:
+    sanctum:
+      type: http
+      scheme: bearer
+  parameters:
+    TaskId:
+      name: task
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+  schemas:
+    NoteResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: '#/components/schemas/Note'
+    Note:
+      type: object
+      required: [task_id, body]
+      properties:
+        task_id:
+          type: integer
+        body:
+          type: string
+          minLength: 1
+          maxLength: 160
+    Task:
+      type: object
+      required: [id, user_id, status, title, first_step, resume_note]
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        title:
+          type: string
+          maxLength: 120
+        first_step:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [inbox, in_progress, done]
+        resume_note:
+          type: object
+          nullable: true
+          required: [task_id, body]
+          properties:
+            task_id:
+              type: integer
+            body:
+              type: string
+              minLength: 1
+              maxLength: 160
+    Error:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+  responses:
+    Unauthorized:
+      description: Token tidak ada atau tidak valid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Tugas tidak ada atau milik akun lain
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
