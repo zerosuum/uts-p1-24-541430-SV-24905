@@ -73,8 +73,8 @@ Pastikan Git, PHP, Composer, Node.js, npm, dan Docker Desktop sudah tersedia.
 Cara utama menjalankan keseluruhan aplikasi adalah melalui Docker Compose.
 
 1. Salin `.env.example` menjadi `.env` pada root repository.
-2. Isi `APP_KEY`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD`.
-3. Untuk akun pengujian lokal, isi `DEMO_EMAIL` dan `DEMO_PASSWORD`.
+2. Isi `APP_KEY`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD`. Isi juga `GRAFANA_ADMIN_PASSWORD` dengan nilai unik.
+3. Isi `DEMO_EMAIL` dan `DEMO_PASSWORD` untuk akun uji. Biarkan `SEED_DEMO_USER=false` agar restart tidak mengganti password akun tersebut.
 4. Jalankan:
 
 ```bash
@@ -84,7 +84,7 @@ docker compose up -d --build
 5. Buat akun pengujian jika diperlukan:
 
 ```bash
-docker compose exec backend php artisan db:seed --class=DemoUserSeeder
+docker compose exec backend php artisan db:seed --class=DemoUserSeeder --force
 ```
 
 6. Buka `http://localhost:8088`.
@@ -119,7 +119,7 @@ Atur `DB_CONNECTION=sqlite` pada `backend/.env`, siapkan file database SQLite da
 
 ```bash
 php artisan migrate
-php artisan db:seed --class=DemoUserSeeder
+php artisan db:seed --class=DemoUserSeeder --force
 php artisan serve
 ```
 
