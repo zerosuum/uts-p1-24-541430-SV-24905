@@ -9,5 +9,5 @@ groups:
           application: mulaidulu
         annotations:
           summary: "API MulaiDulu tidak dapat di-scrape oleh Prometheus"
-          description: "Target backend:80 pada job mulaidulu tidak merespons selama minimal 45 detik."
+          description: "Target backend:8080 pada job mulaidulu tidak merespons selama minimal 45 detik."
           first_action: "Periksa docker compose ps, kemudian docker compose logs --tail=80 backend dan status database."

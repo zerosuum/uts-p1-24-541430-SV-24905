@@ -3,6 +3,11 @@
 
 # Local configuration
 .env
+.env.*
+!.env.example
+auth.json
+*.pem
+*.key
 
 # Generated files
 __pycache__/
@@ -11,3 +16,9 @@ evidence-*/
 screenshots-*/
 P10_*.pdf
 P11_*.pdf
+
+# Local scan reports
+zap-sebelum.*
+zap-sesudah.*
+gitleaks*.json
+trivy-*.json
